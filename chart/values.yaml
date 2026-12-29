@@ -1,0 +1,8 @@
+image:
+  name: verification-api
+  tag: "1.0"
+
+replicas: 2
+
+# For practice only: percent of requests that should fail
+failPercent: 0
