@@ -1,0 +1,29 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}-slo
+  labels:
+    app: {{ .Release.Name }}
+spec:
+  groups:
+    - name: {{ .Release.Name }}-slo
+      interval: 15s
+      rules:
+        # Share of borrower checks that failed in the last 5 minutes
+        - record: verification:error_ratio:rate5m
+          expr: |
+            (
+              sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}", path="/verify/<borrower_id>", status=~"5.."}[5m]))
+              or vector(0)
+            )
+            /
+            sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}", path="/verify/<borrower_id>"}[5m]))
+        # SLO 99.5%: the budget is 0.5% errors. Alert at 14.4 times that (7.2%)
+        - alert: VerificationErrorBudgetBurn
+          expr: verification:error_ratio:rate5m > (14.4 * 0.005)
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: Borrower checks are failing too often
+            description: More than 7.2% of checks failed in the last 5 minutes. The goal is 99.5% success.
