@@ -5,4 +5,4 @@ image:
 replicas: 3
 
 # For practice only: percent of requests that should fail
-failPercent: 0
+failPercent: 30
