@@ -36,6 +36,11 @@ spec:
               value: {{ .Values.image.tag | quote }}
             - name: FAIL_PERCENT
               value: {{ .Values.failPercent | quote }}
+          # Keep answering for 5 seconds while traffic moves to other pods
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
           readinessProbe:
             httpGet:
               path: /health
